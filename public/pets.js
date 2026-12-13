@@ -3966,7 +3966,7 @@ function entry(key){
  return breed.n+' · '+breed.pal[p][0]
 }
 function sponsor(event){
- if(campaign)fetch('https://balagan.live/api/sponsors/event',{method:'POST',body:new URLSearchParams({event,id:campaign.id})}).catch(()=>{})
+ if(campaign)fetch('https://balagan.live/api/sponsors/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,id:campaign.id}),keepalive:true}).catch(()=>{})
 }
 function openSponsor(){
  if(!campaign||campaign.ends*1000<=Date.now())return
