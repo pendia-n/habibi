@@ -24,3 +24,30 @@ test('public attendance, tier holds, FIFO, wallet retry and new day',async()=>{
  assert.deepEqual(player.data.ready,[])
  }finally{Date.now=real}
 })
+
+import { DatabaseSync } from 'node:sqlite'
+import { readFileSync } from 'node:fs'
+test('all reactions and text persist through restarts, then expire only by FIFO',async()=>{
+ const sql=new DatabaseSync(':memory:')
+ for(const f of ['schema.sql','chat.sql'])sql.exec(readFileSync(f,'utf8'))
+ const DB={prepare(q){const stmt=sql.prepare(q);return {all:()=>({results:stmt.all()}),bind:(...args)=>({run:()=>stmt.run(...args)})}}}
+ let room=new Home({},{DB})
+ const c={name:'Guest',id:'guest',last:Date.now(),ws:{send(){}}}
+ room.clients.set(c.id,c)
+ const post=msg=>room.receive(c,JSON.stringify(msg))
+ for(let vote=0;vote<8;vote++)await post({vote})
+ await post({text:'hello room'})
+ assert.equal(room.feed.length,9)
+ assert.deepEqual(room.queue,[0,3])
+ await post({report:room.feed[0].id})
+ assert.equal(sql.prepare('select count(*) n from reports').get().n,1)
+ room=new Home({},{DB});await room.loadChat()
+ assert.equal(room.feed.at(-1).text,'hello room')
+ c.times=[]
+ for(let i=0;i<7;i++)await post({text:String(i)})
+ assert.equal(room.feed.length,15)
+ assert.equal(room.feed[0].text,'👋')
+ assert.equal(sql.prepare('select count(*) n from room_chat').get().n,15)
+ assert.equal(sql.prepare('select count(*) n from reports').get().n,0)
+ sql.close()
+})

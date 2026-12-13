@@ -35,16 +35,18 @@ button.on{background:#f2b84b;color:#1a1205;border-color:#f2b84b}
 <canvas id="c"></canvas>
 <div id="bar"><button class="on" aria-current="page">Habibi</button></div>
 <div id="hud">loading</div><div id="tip" class="p" style="position:fixed;right:10px;bottom:10px;padding:6px 12px;max-width:220px;font-size:12px;z-index:2">Pets: drag to look, WASD or joystick to walk; click a pet to follow, or use +/− to zoom.</div><div id="joy"><i></i></div>
-<div id="chatwrap"><div id="chat"></div><form id="chatform"><input id="chatin" maxlength="80" placeholder="Message" autocomplete="off"><div id="emo"><button type="button">😀</button><button type="button">🔥</button><button type="button">🐎</button><button type="button">🚴</button><button type="button">🏍️</button><button type="button">👏</button><button type="button">😮</button><button type="button">🎉</button></div></form></div>
+<div id="chatwrap"><div id="chat" role="log" aria-live="polite"></div><div role="status" id="feedback"></div>
+<form id="chatform"><input aria-label="Message" id="chatin" maxlength="80" placeholder="Say something…" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>
+<div id="emo"></div></div>
 <div id="petui"><div id="crowd" class="p"><span>Crowd demo</span><button data-c="0" class="on">Auto</button><button data-c="1">1</button><button data-c="3">3</button><button data-c="6">6</button><button data-c="15">15</button><button data-c="30">30</button><button data-c="50">50</button><button data-c="100">100</button><button data-c="500">500</button><button data-c="5000">5k</button><button data-c="30000">30k</button><button data-c="70000">70k</button><button data-c="110000">110k</button><button data-c="130000">130k</button><button data-c="130000" data-k="1">130k + 2 min</button></div><div id="zoom"><button id="zin">+</button><button id="zout">−</button></div></div>
 
-<script type="module" src="/pets.js"></script><nav><button id="journalBtn" aria-label="Habibi menu">☰</button><span id="status">Opening Habibi…</span><button id="chatToggle" aria-label="Chat">Chat</button></nav>
+<script type="module" src="/pets.js"></script><nav><button id="journalBtn" aria-label="Habibi menu">☰</button><span id="status">Opening Habibi…</span><button id="chatToggle" aria-label="Music">♪ Play</button></nav>
 <dialog><button style="float:right" onclick="this.parentNode.close()">Close</button><h2>Habibi</h2>
 <button id="find">Find pets</button> <a id="signin" href="/auth/start">Sign in</a> <a href="https://balagan.live">Balagan ↗</a>
 <p><button id="sound">Music</button> <input aria-label="Volume" type="range" min="0" max="1" step=".01" id="volume"></p>
 <p>Drag to look, walk with WASD or the joystick. Tap a pet to follow. Pinch or scroll to zoom.</p><button id="photo">Save photo</button> <button id="share">Share photo</button> <button id="invite">Invite friends</button> <button id="notify">Enable alerts</button>
 <p><label>Quality <select id="quality"><option value="auto">Auto</option><option>low</option><option>medium</option><option>high</option></select></label> <label><input id="calm" type="checkbox"> Gentle movement</label></p>
-<p><label>Chat <select id="chatOnly"><option value="all">Show all messages</option><option value="emoji">Show reactions only</option><option value="off">Hide chat</option></select></label></p><button id="leave">Leave Habibi</button><p id="events"></p><div id="pet-roster"></div><h3>Pet journal</h3><div id="journal"></div><div id="wallet"></div><audio loop preload="metadata" src="/habibi.mp3"></audio></dialog>
+<button id="leave">Leave Habibi</button><p id="events"></p><div id="pet-roster"></div><h3>Pet journal</h3><div id="journal"></div><div id="wallet"></div></dialog><audio loop playsinline preload="auto" src="/habibi.mp3"></audio>
 <style>nav{display:flex;align-items:center;gap:8px;position:fixed;top:8px;left:8px;right:8px;background:#19352ced;border-radius:20px;padding:8px;flex-wrap:wrap}a{color:#ffe0ac}#status{flex:1}#bar,#tip,#hud{display:none}#pet-roster{top:78px}#crowd{top:124px}#chatwrap{left:auto;right:12px;bottom:110px}#zoom{bottom:8px;top:auto}dialog{border:none;background:#fff2d6;color:#26382c;border-radius:24px;max-width:min(420px,86vw)}@media(max-width:700px){#pet-roster{display:none}nav{font-size:12px}button{padding:7px}#chatwrap{width:53vw;bottom:80px}#chat{height:115px}}</style>
 
 <button id="sponsor" hidden>Open sponsor ↗</button><aside hidden id="guide">Drag to look around. Walk with WASD or the joystick. Tap a pet to follow. Stay together to unlock activities. <button onclick="this.parentNode.hidden=true">Got it</button></aside>
@@ -75,4 +77,23 @@ dialog a{color:#174b36;margin:4px}dialog button{margin:3px 0}
 #chatwrap{top:64px;bottom:auto;max-height:58vh}#guide{pointer-events:none;bottom:12px;font-size:12px}#guide button{pointer-events:auto}
 .quiet nav,.quiet #zoom,.quiet #chatwrap,.quiet #sponsor{display:none}
 @media(pointer:coarse),(max-width:800px){#zoom{display:none}#joy{width:94px;height:94px;left:14px}#chatwrap{width:min(270px,56vw)}}
+
+#joy{opacity:.76;z-index:5;width:88px;height:88px;left:max(10px,env(safe-area-inset-left));box-shadow:0 2px 6px #0005;border:2px solid #fff9}
+#joy i{left:25px;top:25px;width:38px;height:38px;pointer-events:none}
+@media(any-pointer:coarse),(max-width:800px){#joy{display:block}}
+#chatwrap{position:fixed;top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:max(10px,env(safe-area-inset-right));width:min(340px,calc(100vw - 126px));background:none;padding:0;max-height:none;overflow:visible;pointer-events:none}
+#chat{height:auto;max-height:min(32dvh,310px);display:flex;justify-content:flex-end;align-items:flex-end;overflow:clip;pointer-events:none;background:none;padding:0;gap:2px}
+#chat>div,#feedback:not(:empty){background:#11221e55;color:white;text-shadow:0 1px 3px black,0 0 3px black,0 0 5px black;border-radius:10px;font-weight:600;max-width:100%;padding:2px 6px;box-sizing:border-box;overflow-wrap:anywhere;flex:none;pointer-events:auto}
+#chat button{background:#10241c77;color:white;border:0;margin-left:4px;padding:3px 6px;font-size:12px}
+#chatform,#emo{display:flex;flex-wrap:nowrap;gap:2px;pointer-events:auto;background:#10282099;border-radius:16px;padding:2px}
+#chatin{font-size:16px;min-width:0;background:#11221e55;color:white;border:none;padding:6px 9px}
+#chatin::placeholder{color:white}
+#chatform button{padding:5px 10px;background:#ffe5b6;color:#302118;border:0;border-radius:14px}
+#emo button{padding:0;flex:1;min-width:0;height:32px;background:transparent;border:0;font-size:clamp(14px,4vw,20px)}
+#pet-roster{display:block}
+#sponsor{bottom:auto;top:62px;left:10px;transform:none}
+#guide{bottom:auto;top:15%}
+#zoom{bottom:105px;left:12px;right:auto}
+.quiet #chatwrap{display:block}
+@media(max-height:480px){#chat{max-height:24dvh}}
 </style></body></html>

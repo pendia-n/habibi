@@ -43,8 +43,13 @@ export default app
 const awards=[1,1,2,3,5,8,10], thresholds=[3,10,30,100,500,1000,10000], holds=[1,2,3,5,5,10,10], mins=[5,10,20,30,45,60,90]
 export class Home{
  constructor(ctx,env){this.ctx=ctx;this.env=env;this.clients=new Map;this.world={};this.feed=[];this.votes=new Map;this.queue=[];this.history=[]}
+ async loadChat(){
+   const {results}=await this.env.DB.prepare('SELECT id,name,message AS text FROM room_chat ORDER BY seq DESC LIMIT 15').all()
+   this.feed=results.reverse()
+ }
  async fetch(req){
  if(new URL(req.url).pathname==='/status')return Response.json({people:this.clients.size,site:this.variant??null,visitor:this.world.pets?.[2]?.species})
+ await (this.chatLoaded??=this.loadChat().catch(error=>{this.chatLoaded=null;throw error}))
  const {0:client,1:ws}=new WebSocketPair(),h=req.headers,id=h.get('id'),auth=h.get('member')==='yes'
  this.public=h.get('room')==='public'
  const member=auth&&this.public
@@ -88,20 +93,30 @@ export class Home{
  if(msg.seen&&c.auth&&this.world.pets?.some(p=>key(p)===msg.seen)&&!c.seen.has(msg.seen)){
  c.seen.add(msg.seen);await this.env.DB.prepare('INSERT OR IGNORE INTO sightings VALUES(?,?,?)').bind(c.id,msg.seen,now).run();return
  }
- if(now-c.sent<2000&&!msg.report)return
- c.sent=now
- if(msg.report){let item=this.feed.find(x=>x.id===msg.report);if(item)await this.env.DB.prepare('INSERT OR IGNORE INTO reports VALUES(?,?,?)').bind(item.id,JSON.stringify(item),now).run();return}
+ const tell=error=>c.ws.send(JSON.stringify({chatError:error}))
+ c.times=(c.times||[]).filter(time=>now-time<5000)
+ if(c.times.length>=10)return tell('Slow down for a moment and try again.')
+ c.times.push(now)
+ if(msg.report){let item=this.feed.find(x=>x.id===msg.report);if(item)await this.env.DB.prepare('INSERT OR IGNORE INTO reports SELECT id,?,? FROM room_chat WHERE id=?').bind(JSON.stringify(item),now,item.id).run();return}
  let message=String(msg.text||'').trim().slice(0,80)
  if(Number.isInteger(msg.vote)&&msg.vote>=0&&msg.vote<8){
  const i=msg.vote
- if(!this.allowed(i)||this.queue.includes(i)||this.world.event===i)return
+ if(this.allowed(i)&&!this.queue.includes(i)&&this.world.event!==i){
  let v=this.votes.get(i)||{need:[1,3,5,15,40,100][[6,21,101,1001,10001].filter(x=>this.clients.size>=x).length],ids:new Set,end:now+120000}
  v.ids.add(c.id);this.votes.set(i,v)
  if(v.ids.size>=v.need&&this.queue.length<3){this.queue.push(i);this.votes.delete(i)}
+ }
  message=['❤️','👋','🍎','💤','🎵','🐾','💦','🎾'][i]
  }
- if(!message||/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/u.test(message)||/https?:|www\.|kill|porn|sex|fuck|nigg|rape|murder|nazi/i.test(message.normalize('NFKC')))return
- this.feed.push({name:c.name,text:message,id:rand()});this.feed=this.feed.slice(-15)
+ if(!message||/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/u.test(message)||/https?:|www\.|kill|porn|sex|fuck|nigg|rape|murder|nazi/i.test(message.normalize('NFKC')))return tell('Message not sent. Please rephrase.')
+ const item={name:c.name,text:message,id:rand()}
+ this.writing=(this.writing||Promise.resolve()).then(async()=>{
+   await this.env.DB.prepare('INSERT INTO room_chat(id,name,message) VALUES(?,?,?)').bind(item.id,item.name,item.text).run()
+   this.feed.push(item)
+   if(this.feed.length>15)this.feed.shift()
+   if(msg.text)c.ws.send(JSON.stringify({sentText:msg.text}))
+ }).catch(()=>{try{tell('Could not send. Please retry.')}catch{}})
+ await this.writing
  }
  allowed(i){return this.clients.size>=[1,100,15,1,500,6,6,30][i]&&(i!==6||([3,4,5].includes(this.variant)&&this.world.pets.some(p=>p.species==='otter')))}
  tick(){
