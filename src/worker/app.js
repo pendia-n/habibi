@@ -38,7 +38,7 @@ app.get('/live',async c=>{
  const room=c.req.query('room')||'public'
  if(!/^(public|[a-f0-9]{32})$/.test(room))return c.text('Bad room',400)
  const id=user?.id||'guest'+(getCookie(c,'__Host-visit')||rand())
- return c.env.ROOM.getByName(room).fetch('https://room/',{headers:{Upgrade:'websocket',id,member:user?'yes':'no',room,name:encodeURIComponent(user?.username||'Guest '+id.slice(0,4))}})
+ return c.env.ROOM.getByName(room).fetch('https://room/',{headers:{Upgrade:'websocket',id,member:user?'yes':'no',room,name:encodeURIComponent(user?.username||'Guest '+id.slice(-5))}})
 })
 export default app
 const awards=[1,1,2,3,5,8,10], thresholds=[3,10,30,100,500,1000,10000], holds=[1,2,3,5,5,10,10], mins=[5,10,20,30,45,60,90]

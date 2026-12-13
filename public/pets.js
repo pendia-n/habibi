@@ -3847,7 +3847,7 @@ let F={free:0,wave:0,dance:0,...Rc.sit},se=0,q=0,k=(j,re,fe)=>Math.max(re,Math.m
  const err=g.reduce((d,q)=>d+Math.abs(Math.hypot(x-q.o.g.position.x,z-q.o.g.position.z)-2.65),0)+.7*(1-Math.cos(angle))
  if(err<best){best=err;p.x=x;p.z=z}
  }
- p.yaw=Math.atan2(p.x-v.x,p.z-v.z);p.pitch=-.48;h=null;l=innerWidth<innerHeight?74:54
+ p.yaw=Math.atan2(p.x-v.x,p.z-v.z);p.pitch=-.48;h=innerWidth<innerHeight?g[0]:null;l=innerWidth<innerHeight?76:54
 }
 window.findPets=()=>{focus();if(g.length){h=g[window.focusIdx=(window.focusIdx??-1)+1];if(!h)h=g[window.focusIdx=0];l=44}}
 function M(Z){Z.stage=0,Z.o.g.parent===n&&(n.remove(Z.o.g),t.add(Z.o.g)),Z.o.g.scale.setScalar(Z.o.sp.sc),Z.adj={x:0,z:0}}let y={scene:t,cam:n,active:!1,controls:{set enabled(Z){d=y.active=Z}},zoom(Z){h=null,l=Zs(l*(Z>0?.75:1.33),18,75)},apply(Z){s=Z;let roster=document.getElementById("pet-roster");roster&&(roster.textContent="In this room: "+Z.pets.map(p=>`${p.species.replace("guineapig","guinea pig")} — ${Ni[p.species][p.breed].n}`).join("  ·  "));let roomChanged=Z.site!==r||Z.variant!==window.variant;if(roomChanged){window.variant=Z.variant;E(Z.site);decorate(a.g,Z)}Z.pets.forEach((oe,Ce)=>{let X=`${oe.species}-${oe.breed}-${oe.pal}`,F=g[Ce];if(!F||F.key!==X){F&&F.o.g.removeFromParent(),F&&h===F&&(h=null);let se=Hh(oe.species,oe.breed,oe.pal);t.add(se.g),se.g.position.set(oe.to.x,0,oe.to.z),g[Ce]={key:X,o:se,yaw:F?F.yaw:0,food:null,adj:{x:0,z:0},stage:0,y:0}}}),(roomChanged&&(()=>{let [L,R,T,B]=Wt[r].b,bx=p.x,bz=p.z,score=-Infinity;for(let x=L+.6;x<R-.6;x+=.35)for(let z=T+.6;z<B-.6;z+=.35)if(!Xt(r,x,z,!1,.7)){let d=Math.min(...g.map(v=>Math.hypot(x-v.o.g.position.x,z-v.o.g.position.z)-v.o.sp.L*v.o.sp.sc*.5));if(d>score)score=d,bx=x,bz=z}focus()})()),(Z.feed||[]).forEach(oe=>{oe.id>f&&(f=oe.id,f%3===0&&ai("Room",`${oe.name} ${oe.join?"joined \u{1F44B}":"left"}`))}),Z.swarm!==m&&(m=Z.swarm,ai("Room",m?"Everyone is here! Your pets are rushing to you...":"The crowd thinned out. Pets let go."))},hud(){return s?`${Wt[r].name} \xB7 \u{1F465} ${s.viewers.toLocaleString()} in room \xB7 pets: ${tl[s.tier]} \xB7 look change in ${Math.max(0,Math.round((s.swapAt-o)/1e3))}s`:"loading"},update(Z,oe){if(!s||!a)return;o=oe,a.tick(oe/1e3);let Ce=[];s.pets.forEach((F,se)=>{let q=g[se];if(!q)return;let k=q.o.g,ae=q.o.sp,j=F.to.x,re=F.to.z,fe=Ui(r,j,re),Ee=0,I=F.action,ze=Zs((oe-F.start)/Math.max(1,F.until-F.start),0,1);if(F.action==="walk"||F.action==="rush"||F.action==="leap"){j=F.from.x+(F.to.x-F.from.x)*ze,re=F.from.z+(F.to.z-F.from.z)*ze;let Me=F.to.x-F.from.x,pe=F.to.z-F.from.z;(Me||pe)&&(q.yaw=Math.atan2(Me,pe))}if(q.stage&&(!s.swarm||window.calm))M(q);if(F.action==="leap"){let Me=Ui(r,F.from.x,F.from.z),pe=Ui(r,F.to.x,F.to.z);fe=Me+(pe-Me)*ze+4*(.28+Math.abs(pe-Me)*.55)*ze*(1-ze),Ee=ze,k.position.y=fe}else F.action==="hop"?(Ee=ze*(F.until-F.start)/1e3/3.2,fe+=Math.abs(Math.sin(Ee*6.283*3))*(.08+ae.L*ae.sc*.3),k.position.y=fe):k.position.y+=(fe-k.position.y)*Math.min(1,Z*9);q.adj.x*=Math.exp(-Z*.5),q.adj.z*=Math.exp(-Z*.5);k.position.x=j+q.adj.x,k.position.z=re+q.adj.z,I=I;let Fe=q.yaw-k.rotation.y;if(Fe=Math.atan2(Math.sin(Fe),Math.cos(Fe)),k.rotation.y+=Fe*Math.min(1,Z*4),q.o.update(Z,oe/1e3,s.swarm&&F.action==="walk"?"rush":s.swarm&&F.action==="sit"?"dance":F.action,Ee,s.swarm?1.6:1),F.action==="eat"&&!q.food&&(q.food=Wh(ae.food),t.add(q.food)),F.action!=="eat"&&q.food&&(t.remove(q.food),q.food=null),q.food){let Me=ae.L*ae.sc*.7+.08;q.food.position.set(j+Math.sin(k.rotation.y)*Me,fe,re+Math.cos(k.rotation.y)*Me),q.food.rotation.y=k.rotation.y}if(s.swarm&&!window.calm){
@@ -4046,6 +4046,7 @@ async function connect(){
  }
  ws.onclose=e=>{if(ws!==roomSocket)return;$('status').textContent=e.code===4001?'Active in another tab':'Reconnecting…';if(e.code!==4001&&!document.hidden)setTimeout(()=>{if(roomSocket===ws)open()},3000)}
  }
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)open()})
  document.addEventListener('visibilitychange',()=>{shown.clear();if(document.hidden){send({leave:true});roomSocket?.close()}else open()})
  setInterval(()=>{if(!document.hidden)send({ping:true})},5000);open()
 }
@@ -4067,6 +4068,7 @@ function adHit(x,y){
 let previousReaction,chatKey='',lastScene,previousCount
 function renderUI(m){
  const d=m.data
+ if(previousCount===undefined&&innerWidth<innerHeight)$('chatwrap').hidden=true
  if(m.event===0&&previousReaction!==0&&!window.calm)window.findPets()
  previousReaction=m.event
  if(!ball){ball=new ve(new Gt(.115,20,16),new et({color:0xf7953d}));Pi.scene.add(ball)}
