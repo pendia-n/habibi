@@ -3,10 +3,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 test('public attendance, tier holds, FIFO, wallet retry and new day',async()=>{
  const real=Date.now
- let time=Date.UTC(2026,11,15,12),grants=[]
+ let time=Date.UTC(2026,11,15,12),grants=[],jobs=[]
  try{
  Date.now=()=>time
- const home=new Home({waitUntil(){},storage:{put(){}}},{DB:{prepare:()=>({bind:()=>({run(){}})})},WALLET:{fetch:async(url,req)=>{grants.push(JSON.parse(req.body));return {ok:true}}}})
+ const home=new Home({waitUntil(job){jobs.push(job)},storage:{put(){}}},{DB:{prepare:()=>({bind:()=>({run(){}})})},WALLET:{fetch:async(url,req)=>{grants.push(JSON.parse(req.body));return {ok:grants.length>1}}}})
  const client=(id,member)=>({id,member,last:time,ws:{send(){},close(){}}})
  const player=client('a',true),guest=client('b',false)
  for(const c of [player,guest,client('c',false)])home.clients.set(c.id,c)
@@ -18,8 +18,23 @@ test('public attendance, tier holds, FIFO, wallet retry and new day',async()=>{
  for(let i=0;i<298;i++)tick()
  assert.equal(player.data.ready[0],true)
  assert.equal(player.data.ready[1],undefined)
- for(const c of [guest,player,player])await home.receive(c,'{"claim":0}')
+ await Promise.all(jobs)
  assert.equal(grants.length,1)
+ assert.equal(player.data.paid[0],undefined)
+ for(let i=0;i<20;i++)tick()
+ await Promise.all(jobs)
+ assert.equal(player.data.paid[0],true)
+ assert.deepEqual(grants[0],grants[1])
+ for(const c of [guest,player])await home.receive(c,'{"claim":0}')
+ tick()
+ await Promise.all(jobs)
+ assert.equal(grants.length,2)
+ player.data.time=5400000
+ player.data.qualified=Array(7).fill(true)
+ tick();tick()
+ await Promise.all(jobs)
+ assert.deepEqual(grants.slice(1).map(g=>g.tier),[0,1,2,3,4,5,6])
+ assert.ok(grants.every(g=>g.userId==='a'))
  time+=86400000;tick()
  assert.deepEqual(player.data.ready,[])
  }finally{Date.now=real}

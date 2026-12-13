@@ -2,9 +2,9 @@
 
 [Enter the shared room](https://habibi.balagan.live/) · [Balagan](https://balagan.live/)
 
-Behavior reviewed on 14 December 2026 against game commit `fee15f2`.
+Behavior reviewed on 14 December 2026 against the automatic wallet credit update.
 
-Habibi is a free, first-person pet room. Everyone watches the same three pets, but each viewer controls their own camera. There is no entry fee, round timer or defeat screen. You can quietly watch, explore, take photos, chat or vote for activities. Signed-in viewers can claim up to **30 permanent Balagan tokens per reward day**.
+Habibi is a free, first-person pet room. Everyone watches the same three pets, but each viewer controls their own camera. There is no entry fee, round timer or defeat screen. You can quietly watch, explore, take photos, chat or vote for activities. Signed-in viewers can earn up to **30 permanent Balagan tokens per reward day**.
 
 ## Entering and leaving
 
@@ -128,11 +128,11 @@ Activities enter the queue in the order they reach their vote target. Up to thre
 - The rate limit is ten chat, reaction or report attempts per connection in five seconds. Rejected messages show feedback. Text clears on server acknowledgement.
 - The message options menu offers Mute and Report. Mute hides a display name locally for the current page. Report stores a copy while the original is retained. There is no emoji-only view.
 
-## Earning and claiming tokens
+## Automatic token credits
 
-Entry is free. Only signed-in public attendance qualifies. Open the menu and scroll to the wallet under the journal. **Each row below is independently claimable once per account per day.** Claiming is manual.
+Entry is free. Only signed-in public attendance qualifies. Open the menu and scroll to the wallet under the journal. **Each tier credits automatically once per account per day** when both requirements are met. No button is required. A five-second notification shows confirmed credits and combines amounts arriving together.
 
-| Viewers required | Continuous crowd hold while present | Total active minutes that day | Tokens | Cumulative if all claimed |
+| Viewers required | Continuous crowd hold while present | Total active minutes that day | Tokens | Cumulative if all credited |
 |---:|---:|---:|---:|---:|
 | 3 | 1 min | 5 | 1 | 1 |
 | 10 | 2 min | 10 | 1 | 2 |
@@ -145,10 +145,10 @@ Entry is free. Only signed-in public attendance qualifies. Open the menu and scr
 - Active time accumulates across visits within the reward day. Quiet watching counts. There is no requirement to chat, vote or move. Attendance is based on the visible client connection and heartbeats.
 - Holds run simultaneously. Falling below a threshold or disconnecting resets its unfinished hold. A completed hold stays qualified for that day, even if the crowd shrinks before the time requirement is met.
 - A gap of five minutes or more starts a new visit record. Explicitly leaving also closes the visit. Neither discards the day’s accumulated minutes.
-- At **00:05 UTC+3** the reward day changes. Unclaimed eligibility and daily counters reset. Claimed rewards remain in the Balagan wallet without expiry. There is no shared daily prize pool.
-- The wallet uses a unique grant key for each account, day and tier. A retry of the same claim cannot create another credit. If a claim fails, retry before the day changes.
+- At **00:05 UTC+3** the reward day changes. Eligibility and daily counters reset. Credited rewards remain in the Balagan wallet without expiry. There is no shared daily prize pool.
+- The wallet uses a unique grant key for each account, day and tier. The server retries failed credits after ten seconds while connected. Pending eligibility resumes on a same-day return. The wallet rejects prior-day requests after rollover.
 
-**Example.** You spend three minutes with 12 viewers, then leave. You completed the holds for both the 3- and 10-viewer rewards. Returning later the same day for seven minutes alone brings your total to ten. Both rewards can now be claimed for two tokens. Staying alone for another hour cannot qualify you for the 30-viewer hold.
+**Example.** You spend three minutes with 12 viewers, then leave. You completed the holds for both the 3- and 10-viewer rewards. Returning later the same day for seven minutes alone brings your total to ten. The first token arrives at five total minutes and the second at ten. Staying alone for another hour cannot qualify you for the 30-viewer hold.
 
 ## Sponsorship
 
@@ -160,7 +160,7 @@ A periodic visibility check considers the camera, board position and intervening
 
 | File | Responsibility |
 |---|---|
-| [src/worker/app.js](src/worker/app.js) | Hono routes, Balagan authentication, shared Home Durable Object, chat, attendance and claims |
+| [src/worker/app.js](src/worker/app.js) | Hono routes, Balagan authentication, shared Home Durable Object, chat, attendance and automatic credits |
 | [public/world.js](public/world.js) | Shared clock, roster, scene schedule, activity selection and swarm |
 | [public/engine.js](public/engine.js) | Breed palettes, action weights, movement and paths |
 | [public/pets.js](public/pets.js) | Three.js client, fur, camera, inputs, audio, journal, sponsor and WebSocket lifecycle |

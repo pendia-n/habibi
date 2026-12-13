@@ -3940,6 +3940,15 @@ function display(state){
  if($('pet-roster').textContent!==roster)$('pet-roster').textContent=roster
  $('status').textContent=['Living room','Bedroom','Bathroom','Park','Lakeside camp','Glasshouse','Snow cabin','Seaside cottage'][state.variant]+' · '+state.viewers+' here · '+(demo?'Demo':viewer.name||'Guest')
 }
+let creditTimer,creditTotal=0
+function showCredit(amount){
+ const toast=$('credit')
+ creditTotal+=amount
+ toast.textContent='+'+creditTotal+' '+(creditTotal===1?'token':'tokens')+' earned 🐾'
+ toast.hidden=false
+ clearTimeout(creditTimer)
+ creditTimer=setTimeout(()=>{toast.hidden=true;creditTotal=0},5000)
+}
 async function connect(){
  $('crowd').hidden=!demo
  if(demo){
@@ -3970,6 +3979,7 @@ async function connect(){
  ws.onmessage=e=>{
  if(ws!==roomSocket)return
  let m=JSON.parse(e.data)
+ if(m.credit){showCredit(m.credit);return}
  if(m.chatError){$('feedback').textContent=m.chatError;return}
  if(m.sentText){if($('chatin').value.trim()===m.sentText)$('chatin').value='';return}
  if(m.name){viewer=m;if(m.auth)book=new Set(m.journal);m.journal.forEach(k=>book.add(k));$('signin').hidden=m.auth;return}
@@ -4018,14 +4028,15 @@ function renderUI(m){
  if(ball.visible){const pos=ballAt(current.site,current.now);ball.position.set(pos.x,.16,pos.z)}
  $('wallet').replaceChildren()
  if(d){
- $('wallet').textContent=Math.floor(d.time/60000)+' active minutes · '+rewards.reduce((a,v,i)=>a+(d.paid[i]?v:0),0)+'/30 tokens claimed · resets 00:05 UTC+3'
+ $('wallet').textContent=Math.floor(d.time/60000)+' active minutes · '+rewards.reduce((a,v,i)=>a+(d.paid[i]?v:0),0)+'/30 tokens credited automatically · resets 00:05 UTC+3'
  rewards.forEach((v,i)=>{
- const b=button(times[i]+' min · '+needs[i]+' visitors for '+[1,2,3,5,5,10,10][i]+' min · '+(d.paid[i]?'Claimed':d.ready[i]?'Claim '+v:'+'+v),()=>send({claim:i}))
- b.disabled=!d.ready[i]||d.paid[i];$('wallet').append(b)
+ const line=document.createElement('div')
+ line.textContent=times[i]+' min · '+needs[i]+' visitors for '+[1,2,3,5,5,10,10][i]+' min · +'+v+(d.paid[i]?' ✓ Credited':d.ready[i]?' · Crediting…':'')
+ $('wallet').append(line)
  })
  }else $('wallet').textContent='Only signed-in public visits earn tokens.'
  const next=[3,6,15,30,50,100,500,1000,20000,50000,100000,120000][current.level]
- $('events').textContent=[next?'Next tier at '+next:'Full house',m.event!=null?'Playing '+icons[m.event]:'',m.queue.length?'Next '+m.queue.map(i=>icons[i]).join(' '):'',d?.ready.some((v,i)=>v&&!d.paid[i])?'Reward ready in journal':''].filter(Boolean).join(' · ')
+ $('events').textContent=[next?'Next tier at '+next:'Full house',m.event!=null?'Playing '+icons[m.event]:'',m.queue.length?'Next '+m.queue.map(i=>icons[i]).join(' '):'',d?.ready.some((v,i)=>v&&!d.paid[i])?'Crediting wallet…':''].filter(Boolean).join(' · ')
  Array.from($('emo').children).forEach((b,i)=>{
  b.title=m.allowed[i]?'Send and vote for this activity':'Send reaction'
  })

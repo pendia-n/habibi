@@ -74,22 +74,38 @@ export class Home{
  const v=d.session
  this.ctx.waitUntil(this.env.DB.prepare('INSERT INTO visits VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET updated=max(updated,excluded.updated),active_ms=max(active_ms,excluded.active_ms),closed=max(closed,excluded.closed)').bind(v.id,c.id,v.opened,v.updated,v.time,v.closed?1:0).run())
  }
+ pending=new Set()
+ credit(c,d,i,now){
+   const key=c.id+':'+d.day+':'+i
+   if(this.pending.has(key)||now<(c.retry?.[i]||0))return
+   this.pending.add(key)
+   this.ctx.waitUntil((async()=>{
+     try{
+       // Persist eligibility before calling the idempotent wallet endpoint.
+       await this.ctx.storage.put(c.id,d)
+       const r=await this.env.WALLET.fetch('https://wallet/habibi',{
+         method:'POST',body:JSON.stringify({userId:c.id,day:d.day,tier:i}),
+         signal:AbortSignal.timeout(10000)
+       })
+       if(!r.ok)throw Error('Wallet unavailable')
+       const active=this.clients.get(c.id)
+       const latest=active?.data||d
+       if(latest.day!==d.day||day(Date.now())!==d.day)return
+       latest.paid[i]=true
+       await this.ctx.storage.put(c.id,latest)
+       if(active?.ws.readyState===1)active.ws.send(JSON.stringify({credit:awards[i]}))
+     }catch{
+       c.retry??=[]
+       c.retry[i]=Date.now()+10000
+     }finally{this.pending.delete(key)}
+   })())
+ }
  async receive(c,text){
  const msg=JSON.parse(text),now=Date.now()
  if(now-c.last>16000)return
  if(msg.ping){c.last=now;return}
  if(msg.leave){if(msg.quit&&c.data?.session)c.data.session.closed=true;c.close();c.ws.close();return}
- if(msg.claim!==undefined){
- const i=msg.claim,d=c.data
- if(!c.member||!Number.isInteger(i)||d?.day!==day(now)||!d.ready[i]||d.paid[i]||c.busy)return
- c.busy=true
- try{
- const r=await this.env.WALLET.fetch('https://wallet/habibi',{method:'POST',body:JSON.stringify({userId:c.id,day:d.day,tier:i})})
- if(r.ok){d.paid[i]=true;await this.ctx.storage.put(c.id,d)}
- else c.ws.send(JSON.stringify({error:'Claim failed. Retry.'}))
- }finally{c.busy=false}
- return
- }
+ if(msg.claim!==undefined)return
  if(msg.seen&&c.auth&&this.world.pets?.some(p=>key(p)===msg.seen)&&!c.seen.has(msg.seen)){
  c.seen.add(msg.seen);await this.env.DB.prepare('INSERT OR IGNORE INTO sightings VALUES(?,?,?)').bind(c.id,msg.seen,now).run();return
  }
@@ -139,12 +155,13 @@ export class Home{
  const d=c.data,dt=Math.min(1500,t-(c.prev||t));c.prev=t;d.time+=dt
  if(!d.session||d.session.closed||t-d.session.updated>=300000)d.session={id:rand(),opened:t,time:0}
  d.session.time+=dt;d.session.updated=t
- if(c.holdDay!==d.day){c.holdDay=d.day;c.hold=[]}
+ if(c.holdDay!==d.day){c.holdDay=d.day;c.hold=[];c.retry=[]}
  thresholds.forEach((v,i)=>{
  c.hold[i]=count>=v?(c.hold[i]||0)+dt:0
  d.qualified??=[]
  if(c.hold[i]>=holds[i]*60000)d.qualified[i]=true
  if(d.qualified[i]&&d.time>=mins[i]*60000)d.ready[i]=true
+ if(d.ready[i]&&!d.paid[i])this.credit(c,d,i,t)
  })
  if(!c.saved||t-c.saved>=10000){this.save(c);c.saved=t}
  }
