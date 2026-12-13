@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Habibi</title><link rel="icon" href="/habibi.svg">
+<style>
+html,body{margin:0;height:100%;background:#151218;overflow:hidden;font:14px/1.4 system-ui,sans-serif;color:#f3ecd8}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.p{background:#241e2acc;border-radius:10px;backdrop-filter:blur(6px)}
+#bar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;gap:8px;z-index:3}
+button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #5a5060;background:#241e2acc;color:#f3ecd8;cursor:pointer}
+button.on{background:#f2b84b;color:#1a1205;border-color:#f2b84b}
+#hud{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:10px;right:10px;padding:6px 12px;background:#241e2acc;border-radius:10px;width:fit-content;max-width:calc(100vw - 20px)}
+#joy{position:fixed;left:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:110px;height:110px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff44;display:none;touch-action:none}
+#joy i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#ffffff77}
+@media (pointer:coarse){#joy{display:block}}
+#joy[hidden]{display:none!important}
+#rview{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:150px;display:flex;gap:6px;z-index:3}
+#mapbtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;font-size:20px;z-index:3}
+#rstart{position:fixed;left:50%;top:45%;transform:translateX(-50%);font-size:20px;padding:14px 28px;background:#f2b84b;color:#1a1205;z-index:3}
+#chatwrap{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(300px,74vw);z-index:3}
+#crowd{position:fixed;top:calc(96px + env(safe-area-inset-top,0px));left:10px;right:10px;padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:fit-content;max-width:calc(100vw - 20px);z-index:3}#crowd span{font-size:12px;opacity:.8}#crowd button{padding:4px 9px;font-size:12px}
+#pet-roster{position:fixed;top:calc(143px + env(safe-area-inset-top,0px));left:10px;max-width:min(760px,calc(100vw - 20px));padding:6px 10px;background:#241e2acc;border:1px solid #5a5060;border-radius:10px;backdrop-filter:blur(6px);font-size:12px;line-height:1.5;z-index:3;text-shadow:0 1px 3px #17121b}#zoom{position:fixed;right:10px;bottom:70px;display:flex;flex-direction:column;gap:6px;z-index:3}#zoom button{width:44px;height:44px;font-size:22px;padding:0}
+#mapctl{position:absolute;right:10px;bottom:14px;display:flex;gap:6px}
+#joy{bottom:calc(210px + env(safe-area-inset-bottom,0px))}
+#chat{height:230px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(128,128,128,.28);border-radius:10px;padding:8px 10px;box-sizing:border-box;font-size:13px;text-shadow:none;pointer-events:none}
+#chatform{margin-top:6px}
+#chatin{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid #5a5060;background:#241e2acc;color:#f3ecd8;font:inherit}
+#emo{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}#emo button{padding:4px 8px;font-size:16px}
+#rover{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;text-align:center;padding:20px}
+#rover div{background:#241e2a;padding:24px;border-radius:14px;max-width:340px}
+#map{position:fixed;inset:0;background:#12202c;z-index:6}#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#mapinfo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#241e2acc;padding:6px 12px;border-radius:10px}
+#mapx{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:10px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bar"><button class="on" aria-current="page">Habibi</button></div>
+<div id="hud">loading</div><div id="tip" class="p" style="position:fixed;right:10px;bottom:10px;padding:6px 12px;max-width:220px;font-size:12px;z-index:2">Pets: drag to look, WASD or joystick to walk; click a pet to follow, or use +/− to zoom.</div><div id="joy"><i></i></div>
+<div id="chatwrap"><div id="chat"></div><form id="chatform"><input id="chatin" maxlength="80" placeholder="Message" autocomplete="off"><div id="emo"><button type="button">😀</button><button type="button">🔥</button><button type="button">🐎</button><button type="button">🚴</button><button type="button">🏍️</button><button type="button">👏</button><button type="button">😮</button><button type="button">🎉</button></div></form></div>
+<div id="petui"><div id="crowd" class="p"><span>Crowd demo</span><button data-c="0" class="on">Auto</button><button data-c="1">1</button><button data-c="3">3</button><button data-c="6">6</button><button data-c="15">15</button><button data-c="30">30</button><button data-c="50">50</button><button data-c="100">100</button><button data-c="500">500</button><button data-c="5000">5k</button><button data-c="30000">30k</button><button data-c="70000">70k</button><button data-c="110000">110k</button><button data-c="130000">130k</button><button data-c="130000" data-k="1">130k + 2 min</button></div><div id="pet-roster" aria-live="polite">Preparing the room…</div><div id="zoom"><button id="zin">+</button><button id="zout">−</button></div></div>
+
+<script type="module" src="/pets.js"></script><nav><img src="/habibi.svg" width="32" alt=""> <strong>Habibi</strong> <span id="status">Opening the room…</span> <button onclick="window.findPets?.()">Find pets</button><button id="journalBtn">Journal & settings</button> <button id="chatToggle">Chat</button><a id="signin" href="/auth/start">Sign in</a> <a href="https://balagan.live">Balagan ↗</a></nav>
+<dialog><button onclick="this.parentNode.close()">Close</button><h2>Habibi</h2><p>Drag to look, walk with WASD or the joystick. Tap a pet to follow. Pinch or scroll to zoom.</p><button id="photo">Save photo</button> <button id="share">Share photo</button> <button id="invite">Copy private room link</button> <button id="notify">Enable alerts</button>
+<p><label>Quality <select id="quality"><option value="auto">Auto</option><option>low</option><option>medium</option><option>high</option></select></label> <label><input id="calm" type="checkbox"> Gentle movement</label></p>
+<p><label><input id="chatOnly" type="checkbox"> Emoji only</label> · <a style="color:#27513e" href="/?demo">Crowd demo</a> · <a style="color:#27513e" href="/">Public room</a></p><button id="leave">Leave Habibi</button><h3>Pet journal</h3><div id="journal"></div><div id="wallet"></div><audio controls loop preload="none" src="/habibi.mp3"></audio></dialog>
+<style>nav{display:flex;align-items:center;gap:8px;position:fixed;top:8px;left:8px;right:8px;background:#19352ced;border-radius:20px;padding:8px;flex-wrap:wrap}a{color:#ffe0ac}#status{flex:1}#bar,#tip,#hud{display:none}#pet-roster{top:78px}#crowd{top:124px}#chatwrap{left:auto;right:12px;bottom:110px}#zoom{bottom:8px;top:auto}dialog{border:none;background:#fff2d6;color:#26382c;border-radius:24px;max-width:min(420px,86vw)}@media(max-width:700px){#pet-roster{display:none}nav{font-size:12px}button{padding:7px}#chatwrap{width:53vw;bottom:80px}#chat{height:115px}}</style>
+
+<div id="events"></div><aside hidden id="guide">Drag to look around. Walk with WASD or the joystick. Tap a pet to follow. Stay together to unlock activities. <button onclick="this.parentNode.hidden=true">Got it</button></aside>
+<style>
+#events,aside{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#19352cee;color:#fff4db;border-radius:20px;padding:10px 16px;max-width:70%}
+aside{bottom:22%;width:320px;line-height:1.6}#chat{pointer-events:auto;background:#182e28ba;color:white!important;overflow:auto;justify-content:start}#chat button{padding:3px;font-size:10px}#chatwrap{bottom:60px}#zoom{flex-direction:row;bottom:5px;height:40px}#wallet button{display:block;width:100%;margin:4px auto}button:disabled{opacity:.55}#journal{max-height:150px;overflow:auto;margin:12px auto}audio{max-width:100%}#joy{bottom:20px!important;background:#24453888}#joy i{background:#ffdf91}#chatwrap{max-height:52vh;overflow:auto}#pet-roster{max-width:80%;pointer-events:none}
+@media(max-width:700px){#events{bottom:55px;left:auto;right:5px;max-width:47%;transform:none;font-size:11px}#chatwrap{bottom:110px}nav{gap:4px}#status{min-width:120px}#crowd{top:105px}#zoom{right:12px}#emo button,nav button{min-height:36px}}
+</style><style>
+body,button,input,select{font-family:ui-rounded,"Avenir Next",system-ui,sans-serif}
+nav{box-shadow:0 6px 26px #20190129;border:1px solid #fff3;backdrop-filter:blur(12px)}
+nav button,#zoom button,#chatToggle,#guide button{background:#ffdfaa;color:#38271c;font-weight:650}
+nav strong{font:700 22px Georgia;color:#feedd4}#events,#pet-roster{border-radius:18px;background:#1f433be6;padding:8px 14px}#pet-roster{font-size:13px}
+#chatwrap{bottom:62px;background:#142e27e8;border-radius:20px;padding:10px;overflow:auto}#chat{height:142px}
+#zoom{position:fixed;flex-direction:row;bottom:12px;right:12px}#emo{display:grid;grid-template-columns:repeat(4,1fr)}
+#emo button{background:#fff2;font-size:19px}#chatin{background:#fff8e6;color:#152d28}dialog::backdrop{background:#071d1980}dialog{max-height:80vh;overflow:auto}
+#guide{bottom:6%;font-size:14px}#crowd{max-height:16vh;overflow:auto;z-index:2}
+@media(max-width:700px){nav strong{font-size:17px}nav button{min-height:40px}#chatwrap{width:50vw}#zoom button{min-width:44px}#events{font-size:11px}}
+</style></body></html>

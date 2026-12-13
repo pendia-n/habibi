@@ -1,93 +1,15 @@
-# React + Vite + Hono + Cloudflare Workers
+# Habibi
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/vite-react-template)
+A shared, first-person pet home at https://habibi.balagan.live. The Hono Worker serves a Three.js application derived from the supplied only_pets demo. Static assets live in public/. The original starter React app is unused. Use pnpm install --frozen-lockfile, pnpm test, pnpm run build (Wrangler dry run), pnpm dev and pnpm deploy. Run wrangler types after binding changes. Apply schema.sql to the bound D1 database before first use.
 
-> [!NOTE]
-> This template is no longer maintained. For new projects, use [`react-starter-template`](https://github.com/cloudflare/templates/tree/main/react-starter-template) instead.
+## Layout
+- public/pets.js includes the bundled Three.js renderer, procedural pet models, scene details, input, overlays and audio controls. No image or model downloads are required for pet geometry. A paid wall frame uses the active Balagan campaign feed.
+- public/engine.js contains the reference movement functions, breed definitions and environment geometry. public/world.js schedules the three occupants and eight environment variants. Both the simulation and server import this code.
+- src/worker/app.js manages Balagan code exchange, authenticated sessions, room WebSockets, reactions, reporting, journals and public-only rewards. Each room uses one Home Durable Object. D1 stores observations, reports and session history. The service-only wallet binding uses a unique grant per account, day and tier.
+- /?demo is local and simulated. /?room= followed by a 32-character lowercase hex room ID is private. Neither pays. /status supplies the homepage with public attendance.
 
-This template provides a minimal setup for building a React application with TypeScript and Vite, designed to run on Cloudflare Workers. It features hot module replacement, ESLint integration, and the flexibility of Workers deployments.
+## Time and awards
+The day changes at 00:05 UTC+3. There are two overlapping resident terms, six daily four-hour visiting slots, three-minute site changes and at most three pets. The daily visitor pool excludes both residents. A disconnect stops credit and interrupts an incomplete crowd hold. Returning within five minutes resumes the session. A new session preserves same-day attendance. Explicit exit ends the session. Crowd holds and active minutes may qualify separately within a day. Claim before rollover. The seven awards are 1/1/2/3/5/8/10 tokens. No shared daily budget.
 
-![React + TypeScript + Vite + Cloudflare Workers](https://imagedelivery.net/wSMYJvS3Xw-n339CbDyDIA/fc7b4b62-442b-4769-641b-ad4422d74300/public)
-
-<!-- dash-content-start -->
-
-🚀 Supercharge your web development with this powerful stack:
-
-- [**React**](https://react.dev/) - A modern UI library for building interactive interfaces
-- [**Vite**](https://vite.dev/) - Lightning-fast build tooling and development server
-- [**Hono**](https://hono.dev/) - Ultralight, modern backend framework
-- [**Cloudflare Workers**](https://developers.cloudflare.com/workers/) - Edge computing platform for global deployment
-
-### ✨ Key Features
-
-- 🔥 Hot Module Replacement (HMR) for rapid development
-- 📦 TypeScript support out of the box
-- 🛠️ ESLint configuration included
-- ⚡ Zero-config deployment to Cloudflare's global network
-- 🎯 API routes with Hono's elegant routing
-- 🔄 Full-stack development setup
-- 🔎 Built-in Observability to monitor your Worker
-
-Get started in minutes with local development or deploy directly via the Cloudflare dashboard. Perfect for building modern, performant web applications at the edge.
-
-<!-- dash-content-end -->
-
-## Getting Started
-
-To start a new project with this template, run:
-
-```bash
-npm create cloudflare@latest -- --template=cloudflare/templates/vite-react-template
-```
-
-A live deployment of this template is available at:
-[https://react-vite-template.templates.workers.dev](https://react-vite-template.templates.workers.dev)
-
-## Development
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server with:
-
-```bash
-npm run dev
-```
-
-Your application will be available at [http://localhost:5173](http://localhost:5173).
-
-## Production
-
-Build your project for production:
-
-```bash
-npm run build
-```
-
-Preview your build locally:
-
-```bash
-npm run preview
-```
-
-Deploy your project to Cloudflare Workers:
-
-```bash
-npm run build && npm run deploy
-```
-
-Monitor your workers:
-
-```bash
-npx wrangler tail
-```
-
-## Additional Resources
-
-- [Cloudflare Workers Documentation](https://developers.cloudflare.com/workers/)
-- [Vite Documentation](https://vitejs.dev/guide/)
-- [React Documentation](https://reactjs.org/)
-- [Hono Documentation](https://hono.dev/)
+## Operational boundaries
+One room coordinator currently broadcasts once per second. It has not been capacity tested for large audiences. Demo presets are not a load test. Private rooms use unlisted links. Moderation is basic filtering, mute, report and an emoji-only view. Reports require human review. Device and browser notification settings affect alerts. Do not treat the mock wallet tests as a production payout.
