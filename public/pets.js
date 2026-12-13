@@ -3871,7 +3871,7 @@ three/build/three.module.js:
 import {update as simulate,ballAt} from "./world.js"
 const $=id=>document.getElementById(id)
 let current,roomSocket,viewer={},book=new Set(JSON.parse(localStorage.book||'[]')),muted=new Set(),shown=new Map()
-const query=new URLSearchParams(location.search),demo=['localhost','127.0.0.1'].includes(location.hostname)&&query.has('demo'),privateId=query.get('room'),icons=['❤️','👋','🍎','💤','🎵','🐾','💦','🎾']
+const query=new URLSearchParams(location.search),demo=['localhost','127.0.0.1'].includes(location.hostname)&&query.has('demo'),icons=['❤️','👋','🍎','💤','🎵','🐾','💦','🎾']
 function observePets(group,camera){
  if(!current||demo||document.hidden)return
  group.forEach((g,i)=>{
@@ -3926,7 +3926,7 @@ function send(x){if(roomSocket?.readyState===1)roomSocket.send(JSON.stringify(x)
 function display(state){
  current=state;Cu=state.now-Date.now();Pi.apply(state)
  $('pet-roster').textContent=state.pets.map(p=>Ni[p.species][p.breed].n).join('   ·   ')
- $('status').textContent=['Living room','Bedroom','Bathroom','Park','Lakeside camp','Glasshouse','Snow cabin','Seaside cottage'][state.variant]+' · '+state.viewers+' here · '+(demo?'Demo':privateId?'Private':viewer.name||'Guest')
+ $('status').textContent=['Living room','Bedroom','Bathroom','Park','Lakeside camp','Glasshouse','Snow cabin','Seaside cottage'][state.variant]+' · '+state.viewers+' here · '+(demo?'Demo':viewer.name||'Guest')
 }
 async function connect(){
  $('crowd').hidden=!demo
@@ -3946,7 +3946,7 @@ async function connect(){
  return
  }
  const open=()=>{if(document.hidden)return
- const ws=roomSocket=new WebSocket('wss://'+location.host+'/live'+(privateId?'?room='+encodeURIComponent(privateId):''))
+ const ws=roomSocket=new WebSocket('wss://'+location.host+'/live')
  ws.onmessage=e=>{
  let m=JSON.parse(e.data)
  if(m.name){viewer=m;if(m.auth)book=new Set(m.journal);m.journal.forEach(k=>book.add(k));$('signin').hidden=m.auth;return}
@@ -4047,7 +4047,15 @@ function setup(){
  }
  $('calm').checked=window.calm=localStorage.calm==='true'
  $('calm').onchange=()=>localStorage.calm=window.calm=$('calm').checked
- $('invite').onclick=async()=>{const link=location.origin+'/?room='+(privateId||crypto.randomUUID().replaceAll('-',''));await navigator.clipboard.writeText(link);$('invite').textContent='Copied · enter room';$('invite').onclick=()=>location.assign(link)}
+ $('invite').onclick=async()=>{
+   const url=location.origin+'/'
+   try {
+     if(navigator.share){await navigator.share({title:'Join me in Habibi',url});return}
+     await navigator.clipboard.writeText(url)
+     $('invite').textContent='Link copied'
+     setTimeout(()=>$('invite').textContent='Invite friends',2000)
+   }catch(error){if(error.name!=='AbortError')window.prompt('Copy the Habibi link',url)}
+ }
  $('notify').onclick=async()=>{if('Notification' in window)localStorage.notify=await Notification.requestPermission()==='granted'?'yes':'no';$('notify').textContent=localStorage.notify==='yes'?'Notifications enabled':'Unavailable'}
  $('photo').onclick=()=>{
  if(!current)return

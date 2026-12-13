@@ -35,8 +35,7 @@ app.get('/live',async c=>{
  const r=await c.env.HUB.fetch(hub+'/api/session',{headers:{'X-Balagan-Game':game,Authorization:'Bearer '+token,'X-Balagan-Visit':'1'}})
  if(r.ok)user=await r.json()
  }
- const room=c.req.query('room')||'public'
- if(!/^(public|[a-f0-9]{32})$/.test(room))return c.text('Bad room',400)
+ const room='public'
  const id=user?.id||'guest'+(getCookie(c,'__Host-visit')||rand())
  return c.env.ROOM.getByName(room).fetch('https://room/',{headers:{Upgrade:'websocket',id,member:user?'yes':'no',room,name:encodeURIComponent(user?.username||'Guest '+id.slice(-5))}})
 })
