@@ -47,13 +47,15 @@ test('all reactions and text persist through restarts, then expire only by FIFO'
  for(const f of ['schema.sql','chat.sql'])sql.exec(readFileSync(f,'utf8'))
  const DB={prepare(q){const stmt=sql.prepare(q);return {all:()=>({results:stmt.all()}),bind:(...args)=>({run:()=>stmt.run(...args)})}}}
  let room=new Home({},{DB})
- const c={name:'Guest',id:'guest',last:Date.now(),ws:{send(){}}}
+ const reactions=[]
+ const c={name:'Guest',id:'guest',last:Date.now(),ws:{send(data){reactions.push(JSON.parse(data).reaction)}}}
  room.clients.set(c.id,c)
  const post=msg=>room.receive(c,JSON.stringify(msg))
  for(let vote=0;vote<8;vote++)await post({vote})
  await post({text:'hello room'})
  assert.equal(room.feed.length,9)
- assert.deepEqual(room.queue,[0,3])
+ assert.deepEqual(room.queue,[])
+ assert.deepEqual(reactions.slice(0,8),[0,1,2,3,4,5,6,7])
  await post({report:room.feed[0].id})
  assert.equal(sql.prepare('select count(*) n from reports').get().n,1)
  room=new Home({},{DB});await room.loadChat()

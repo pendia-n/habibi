@@ -3850,7 +3850,19 @@ let F={free:0,wave:0,dance:0,...Rc.sit},se=0,q=0,k=(j,re,fe)=>Math.max(re,Math.m
  p.yaw=Math.atan2(p.x-v.x,p.z-v.z);p.pitch=-.235;h=innerWidth<innerHeight?g[0]:null;l=innerWidth<innerHeight?76:54
 }
 window.findPets=()=>{focus();if(g.length){h=g[window.focusIdx=(window.focusIdx??-1)+1];if(!h)h=g[window.focusIdx=0];l=44}}
-function M(Z){Z.stage=0,Z.o.g.parent===n&&(n.remove(Z.o.g),t.add(Z.o.g)),Z.o.g.scale.setScalar(Z.o.sp.sc),Z.adj={x:0,z:0}}let y={scene:t,cam:n,active:!1,controls:{set enabled(Z){d=y.active=Z}},zoom(Z){h=null,l=Zs(l*(Z>0?.75:1.33),18,75)},apply(Z){s=Z;let roomChanged=Z.site!==r||Z.variant!==window.variant;if(roomChanged){window.variant=Z.variant;E(Z.site);decorate(a.g,Z)}Z.pets.forEach((oe,Ce)=>{let X=`${oe.species}-${oe.breed}-${oe.pal}`,F=g[Ce];if(!F||F.key!==X){F&&F.o.g.userData.pad?.removeFromParent(),F&&F.o.g.removeFromParent(),F&&h===F&&(h=null);let se=Hh(oe.species,oe.breed,oe.pal);t.add(se.g),se.g.position.set(oe.to.x,0,oe.to.z),g[Ce]={key:X,o:se,yaw:F?F.yaw:0,food:null,adj:{x:0,z:0},stage:0,y:0}}}),(roomChanged&&(()=>{let [L,R,T,B]=Wt[r].b,bx=p.x,bz=p.z,score=-Infinity;for(let x=L+.6;x<R-.6;x+=.35)for(let z=T+.6;z<B-.6;z+=.35)if(!Xt(r,x,z,!1,.7)){let d=Math.min(...g.map(v=>Math.hypot(x-v.o.g.position.x,z-v.o.g.position.z)-v.o.sp.L*v.o.sp.sc*.5));if(d>score)score=d,bx=x,bz=z}focus()})()),(demo&&Z.feed||[]).forEach(oe=>{oe.id>f&&(f=oe.id,f%3===0&&ai("Room",`${oe.name} ${oe.join?"joined \u{1F44B}":"left"}`))}),Z.swarm!==m&&(m=Z.swarm,demo&&ai("Room",m?"Everyone is here! Your pets are rushing to you...":"The crowd thinned out. Pets let go."))},hud(){return s?`${Wt[r].name} \xB7 \u{1F465} ${s.viewers.toLocaleString()} in room \xB7 pets: ${tl[s.tier]} \xB7 look change in ${Math.max(0,Math.round((s.swapAt-o)/1e3))}s`:"loading"},update(Z,oe){if(!s||!a)return;o=oe,a.tick(oe/1e3);let Ce=[];s.pets.forEach((F,se)=>{let q=g[se];if(!q)return;let k=q.o.g,ae=q.o.sp,j=F.to.x,re=F.to.z,fe=Ui(r,j,re),Ee=0,I=F.action,ze=Zs((oe-F.start)/Math.max(1,F.until-F.start),0,1);if(F.action==="walk"||F.action==="rush"||F.action==="leap"){j=F.from.x+(F.to.x-F.from.x)*ze,re=F.from.z+(F.to.z-F.from.z)*ze;let Me=F.to.x-F.from.x,pe=F.to.z-F.from.z;(Me||pe)&&(q.yaw=Math.atan2(Me,pe))}if(q.stage&&(!s.swarm||window.calm))M(q);if(F.action==="leap"){let Me=Ui(r,F.from.x,F.from.z),pe=Ui(r,F.to.x,F.to.z);fe=Me+(pe-Me)*ze+4*(.28+Math.abs(pe-Me)*.55)*ze*(1-ze),Ee=ze,k.position.y=fe}else F.action==="hop"?(Ee=ze*(F.until-F.start)/1e3/3.2,fe+=Math.abs(Math.sin(Ee*6.283*3))*(.08+ae.L*ae.sc*.3),k.position.y=fe):k.position.y+=(fe-k.position.y)*Math.min(1,Z*9);q.adj.x*=Math.exp(-Z*.5),q.adj.z*=Math.exp(-Z*.5);k.position.x=j+q.adj.x,k.position.z=re+q.adj.z,I=I;let Fe=q.yaw-k.rotation.y;if(Fe=Math.atan2(Math.sin(Fe),Math.cos(Fe)),k.rotation.y+=Fe*Math.min(1,Z*4),q.o.update(Z,oe/1e3,s.swarm&&F.action==="walk"?"rush":s.swarm&&F.action==="sit"?"dance":F.action,Ee,s.swarm?1.6:1),F.action==="eat"&&!q.food&&(q.food=Wh(ae.food),t.add(q.food)),F.action!=="eat"&&q.food&&(t.remove(q.food),q.food=null),q.food){let Me=ae.L*ae.sc*.7+.08;q.food.position.set(j+Math.sin(k.rotation.y)*Me,fe,re+Math.cos(k.rotation.y)*Me),q.food.rotation.y=k.rotation.y}if(s.swarm&&!window.calm){
+function M(Z){Z.stage=0,Z.o.g.parent===n&&(n.remove(Z.o.g),t.add(Z.o.g)),Z.o.g.scale.setScalar(Z.o.sp.sc),Z.adj={x:0,z:0}}let y={scene:t,cam:n,viewer:p,active:!1,controls:{set enabled(Z){d=y.active=Z}},zoom(Z){h=null,l=Zs(l*(Z>0?.75:1.33),18,75)},apply(Z){s=Z;let roomChanged=Z.site!==r||Z.variant!==window.variant;if(roomChanged){window.variant=Z.variant;E(Z.site);decorate(a.g,Z)}Z.pets.forEach((oe,Ce)=>{let X=`${oe.species}-${oe.breed}-${oe.pal}`,F=g[Ce];if(!F||F.key!==X){F&&F.o.g.userData.pad?.removeFromParent(),F&&F.o.g.removeFromParent(),F&&h===F&&(h=null);let se=Hh(oe.species,oe.breed,oe.pal);t.add(se.g),se.g.position.set(oe.to.x,0,oe.to.z),g[Ce]={key:X,o:se,yaw:F?F.yaw:0,food:null,adj:{x:0,z:0},stage:0,y:0}}}),(roomChanged&&(()=>{let [L,R,T,B]=Wt[r].b,bx=p.x,bz=p.z,score=-Infinity;for(let x=L+.6;x<R-.6;x+=.35)for(let z=T+.6;z<B-.6;z+=.35)if(!Xt(r,x,z,!1,.7)){let d=Math.min(...g.map(v=>Math.hypot(x-v.o.g.position.x,z-v.o.g.position.z)-v.o.sp.L*v.o.sp.sc*.5));if(d>score)score=d,bx=x,bz=z}focus()})()),(demo&&Z.feed||[]).forEach(oe=>{oe.id>f&&(f=oe.id,f%3===0&&ai("Room",`${oe.name} ${oe.join?"joined \u{1F44B}":"left"}`))}),Z.swarm!==m&&(m=Z.swarm,demo&&ai("Room",m?"Everyone is here! Your pets are rushing to you...":"The crowd thinned out. Pets let go."))},hud(){return s?`${Wt[r].name} \xB7 \u{1F465} ${s.viewers.toLocaleString()} in room \xB7 pets: ${tl[s.tier]} \xB7 look change in ${Math.max(0,Math.round((s.swapAt-o)/1e3))}s`:"loading"},update(Z,oe){if(!s||!a)return;o=oe,a.tick(oe/1e3);let Ce=[];s.pets.forEach((F,se)=>{let q=g[se];if(!q)return;let k=q.o.g,ae=q.o.sp,j=F.to.x,re=F.to.z,fe=Ui(r,j,re),Ee=0,I=F.action,ze=Zs((oe-F.start)/Math.max(1,F.until-F.start),0,1);if(F.action==="walk"||F.action==="rush"||F.action==="leap"){j=F.from.x+(F.to.x-F.from.x)*ze,re=F.from.z+(F.to.z-F.from.z)*ze;let Me=F.to.x-F.from.x,pe=F.to.z-F.from.z;(Me||pe)&&(q.yaw=Math.atan2(Me,pe))}if(q.stage&&(!s.swarm||window.calm))M(q);if(F.action==="leap"){let Me=Ui(r,F.from.x,F.from.z),pe=Ui(r,F.to.x,F.to.z);fe=Me+(pe-Me)*ze+4*(.28+Math.abs(pe-Me)*.55)*ze*(1-ze),Ee=ze,k.position.y=fe}else F.action==="hop"?(Ee=ze*(F.until-F.start)/1e3/3.2,fe+=Math.abs(Math.sin(Ee*6.283*3))*(.08+ae.L*ae.sc*.3),k.position.y=fe):k.position.y+=(fe-k.position.y)*Math.min(1,Z*9);q.adj.x*=Math.exp(-Z*.5),q.adj.z*=Math.exp(-Z*.5);k.position.x=j+q.adj.x,k.position.z=re+q.adj.z,I=I;
+ if(F.personal&&!['walk','rush','eat','sleep'].includes(I))q.yaw=Math.atan2(p.x-j,p.z-re)
+ const phase=oe/1000
+ if(F.species==='otter'){
+   const water=Wt[r].items.find(o=>o.water)
+   droplets(q,!s.swarm&&water&&(F.splash||waterEvent)&&Math.hypot(j-water.x,re-water.z)<water.r,phase)
+ }
+ k.rotation.z=I==='sway'?Math.sin(phase*3)*.17:I==='notice'?.12:0
+ k.rotation.x=I==='nuzzle'?Math.sin(phase*4)*.12:I==='stretch'?.075*Math.sin(ze*Math.PI):0
+ if(I==='stretch')k.scale.z=ae.sc*(1+.14*Math.sin(ze*Math.PI))
+ else if(!q.stage)k.scale.z=ae.sc
+ if(I==='sway'||I==='look'||I==='notice'||I==='nuzzle'||I==='stretch')I='sit'
+ let Fe=q.yaw-k.rotation.y;if(Fe=Math.atan2(Math.sin(Fe),Math.cos(Fe)),k.rotation.y+=Fe*Math.min(1,Z*4),q.o.update(Z,oe/1e3,s.swarm&&F.action==="walk"?"rush":s.swarm&&F.action==="sit"?"dance":I,Ee,s.swarm?1.6:1),F.action==="eat"&&!q.food&&(q.food=Wh(ae.food),t.add(q.food)),F.action!=="eat"&&q.food&&(t.remove(q.food),q.food=null),q.food){let Me=ae.L*ae.sc*.7+.08;q.food.position.set(j+Math.sin(k.rotation.y)*Me,fe,re+Math.cos(k.rotation.y)*Me),q.food.rotation.y=k.rotation.y}if(s.swarm&&!window.calm){
  if(!q.stage){q.stage=2;n.attach(k);q.attachTime=oe;q.initial=k.position.clone()}
  const u=Math.min(1,(oe-q.attachTime)/1700)
  k.position.lerpVectors(q.initial,A[se],u*u*(3-2*u));k.scale.setScalar(ae.sc*.45)
@@ -3874,7 +3886,32 @@ three/build/three.module.js:
    *)
 */
 
-import {update as simulate,ballAt} from "./world.js"
+import {Affection} from './affection.js'
+const affection=new Affection()
+let splashShape,splashMaterial,waterEvent=false
+function droplets(q,active,time){
+ if(!active){if(q.drops)q.drops.visible=false;return}
+ if(!q.drops){
+   splashShape??=new Gt(.03,7,5)
+   splashMaterial??=new et({color:0x9feafa,roughness:.15})
+   q.drops=new Je()
+   q.o.g.add(q.drops)
+   for(let j=0;j<12;j++)q.drops.add(new ve(splashShape,splashMaterial))
+ }
+ q.drops.visible=true
+ q.drops.children.forEach((d,j)=>{
+   const f=(time*1.25+j*.37)%1,a=j*2.4,r=.25+.65*f
+   d.position.set(r*Math.cos(a),.04+1.6*f*(1-f),r*Math.sin(a))
+   d.scale.setScalar(1.2-f)
+ })
+}
+let personalBall=false,lastViewers,noticeUntil=0
+function notice(text,now){
+ if(!text)return
+ $('hello').textContent=text
+ noticeUntil=now+5000
+}
+import {update as simulate,ballAt,nextUnlock} from "./world.js"
 const $=id=>document.getElementById(id)
 let current,roomSocket,viewer={},book=new Set(JSON.parse(localStorage.book||'[]')),muted=new Set(),shown=new Map()
 const query=new URLSearchParams(location.search),demo=['localhost','127.0.0.1'].includes(location.hostname)&&query.has('demo'),icons=['❤️','👋','🍎','💤','🎵','🐾','💦','🎾']
@@ -3934,6 +3971,16 @@ function send(x){
  return false
 }
 function display(state){
+ const local=affection.update(state,Pi.viewer||Pi.cam.position)
+ personalBall=local.ball
+ state=local.state
+ const joined=lastViewers!=null&&state.viewers>lastViewers
+ const greeting=lastViewers==null&&state.viewers===1?'You’re first here. Someone noticed you 🐾':joined?'A friend arrived. The pets are curious!':local.notice
+ if(local.notice||joined&&state.now>=noticeUntil)notice(greeting,state.now)
+ lastViewers=state.viewers
+ const hint=affection.hint(state.now)
+ $('milestone').textContent=nextUnlock(state.viewers)+(hint?' · '+hint:'')
+ $('hello').hidden=state.now>=noticeUntil
  current=state;Cu=state.now-Date.now();Pi.apply(state)
  const names=state.pets.map(p=>Ni[p.species][p.breed].n)
  const roster=names.slice(0,2).join(' · ')+' · Visiting pet: '+names[2]+' (changes in '+Math.ceil((state.swapAt-state.now)/60000)+' min)'
@@ -3979,6 +4026,10 @@ async function connect(){
  ws.onmessage=e=>{
  if(ws!==roomSocket)return
  let m=JSON.parse(e.data)
+ if(m.reaction!==undefined){
+   notice(affection.react(m.reaction,Date.now()+Cu),Date.now()+Cu)
+   return
+ }
  if(m.credit){showCredit(m.credit);return}
  if(m.chatError){$('feedback').textContent=m.chatError;return}
  if(m.sentText){if($('chatin').value.trim()===m.sentText)$('chatin').value='';return}
@@ -3986,10 +4037,10 @@ async function connect(){
  if(m.error){$('status').textContent=m.error;return}
  display(m.state);renderUI(m)
  }
- ws.onclose=e=>{if(ws!==roomSocket||leaving)return;$('status').textContent=e.code===4001?'Active in another tab':'Reconnecting…';if(e.code!==4001&&!document.hidden)setTimeout(()=>{if(roomSocket===ws)open()},3000)}
+ ws.onclose=e=>{if(ws!==roomSocket||leaving)return;affection.reset();lastViewers=undefined;$('status').textContent=e.code===4001?'Active in another tab':'Reconnecting…';if(e.code!==4001&&!document.hidden)setTimeout(()=>{if(roomSocket===ws)open()},3000)}
  }
  window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden)open()})
- document.addEventListener('visibilitychange',()=>{shown.clear();if(document.hidden){stop()}else open()})
+ document.addEventListener('visibilitychange',()=>{shown.clear();if(document.hidden){affection.reset();lastViewers=undefined;stop()}else open()})
  setInterval(()=>{if(!document.hidden)send({ping:true})},5000);open()
 }
 const rewards=[1,1,2,3,5,8,10],needs=[3,10,30,100,500,1000,10000],times=[5,10,20,30,45,60,90]
@@ -4022,10 +4073,11 @@ let previousReaction,chatKey='',lastScene,previousCount
 function renderUI(m){
  const d=m.data
  if(m.event===0&&previousReaction!==0&&!window.calm)window.findPets()
+ waterEvent=m.event===6
  previousReaction=m.event
  if(!ball){ball=new ve(new Gt(.115,20,16),new et({color:0xf7953d}));Pi.scene.add(ball)}
- ball.visible=m.event===7
- if(ball.visible){const pos=ballAt(current.site,current.now);ball.position.set(pos.x,.16,pos.z)}
+ ball.visible=personalBall||m.event===7
+ if(ball.visible){const pos=ballAt(current.site,current.now);ball.position.set(pos.x,Ui(current.site,pos.x,pos.z)+.16,pos.z)}
  $('wallet').replaceChildren()
  if(d){
  $('wallet').textContent=Math.floor(d.time/60000)+' active minutes · '+rewards.reduce((a,v,i)=>a+(d.paid[i]?v:0),0)+'/30 tokens credited automatically · resets 00:05 UTC+3'
@@ -4035,10 +4087,9 @@ function renderUI(m){
  $('wallet').append(line)
  })
  }else $('wallet').textContent='Only signed-in public visits earn tokens.'
- const next=[3,6,15,30,50,100,500,1000,20000,50000,100000,120000][current.level]
- $('events').textContent=[next?'Next tier at '+next:'Full house',m.event!=null?'Playing '+icons[m.event]:'',m.queue.length?'Next '+m.queue.map(i=>icons[i]).join(' '):'',d?.ready.some((v,i)=>v&&!d.paid[i])?'Crediting wallet…':''].filter(Boolean).join(' · ')
+ $('events').textContent=[nextUnlock(current.viewers),m.event!=null?'Playing '+icons[m.event]:'',m.queue.length?'Next '+m.queue.map(i=>icons[i]).join(' '):'',d?.ready.some((v,i)=>v&&!d.paid[i])?'Crediting wallet…':''].filter(Boolean).join(' · ')
  Array.from($('emo').children).forEach((b,i)=>{
- b.title=m.allowed[i]?'Send and vote for this activity':'Send reaction'
+ b.title=m.allowed[i]?'Send and vote for this activity':'Send reaction · personal response when available'
  })
  const visits=JSON.parse(localStorage.habibiRecords||'{}')
  const sceneName=['Living room','Bedroom','Bathroom','Park','Lakeside camp','Glasshouse','Snow cabin','Seaside cottage'][current.variant]

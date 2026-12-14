@@ -2,7 +2,7 @@
 
 [Enter the shared room](https://habibi.balagan.live/) · [Balagan](https://balagan.live/)
 
-Behavior reviewed on 14 December 2026 against the automatic wallet credit update.
+Behavior reviewed on 15 December 2026 against the personal affection and crowd activity update.
 
 Habibi is a free, first-person pet room. Everyone watches the same three pets, but each viewer controls their own camera. There is no entry fee, round timer or defeat screen. You can quietly watch, explore, take photos, chat or vote for activities. Signed-in viewers can earn up to **30 permanent Balagan tokens per reward day**.
 
@@ -80,32 +80,47 @@ These are the normal action choices. A vote can temporarily override them. An un
 
 | Connected viewers | Normal activity |
 |---:|---|
-| 1–2 | Seven-second resting choices, about 85% sleep and 15% sit |
-| 3–5 | More alert, about 55% sit and 45% sleep |
-| 6–14 | Walk and sit |
-| 15–29 | Walk, eat and sit |
-| 30–49 | Walk, eat, rush and hop. Planned furniture leaps become hops |
-| 50–99 | Furniture leaps available where paths permit |
-| 100–499 | Waving joins the possible actions |
-| 500–999 | Dancing joins the possible actions |
-| 1,000–19,999 | Same highest normal action mix |
-| 20,000–119,999 | Periodic coordinated dance windows. The 50,000 and 100,000 markers advance the displayed level without adding another action mix |
-| 120,000+ | After two uninterrupted minutes, swarm activates. Dropping below the threshold clears the timer |
+| 1 | Sleep, sit, stretch and walk |
+| 2 | Feeding |
+| 3–4 | Hopping |
+| 5–7 | Playful runs |
+| 8–11 | Furniture jumps where paths permit |
+| 12–19 | Waving |
+| 20–99 | Dancing |
+| 100–499 | A seven-second coordinated dance window every 75 seconds when no group activity is running |
+| 500+ | Swarm after two uninterrupted minutes at or above 500. Falling below 500 resets the hold |
+
+The on-screen hint shows the number of people needed for the next activity. These thresholds do not change token earnings.
+
+## Personal affection
+
+The first resident reacts to each viewer individually. This clock follows a continuous visible connection, carries across scenery changes and restarts on departure or disconnection. Wallet minutes follow their own daily rules. The pet uses reachable positions and returns to shared motion after a response. Group dance windows and swarms take priority.
+
+| Time together | Personal response |
+|---|---|
+| Arrival | Notices the viewer and tilts its head |
+| 30 seconds | Looks toward the viewer |
+| 1 minute | Approaches |
+| 3 minutes | Waves |
+| 5 minutes | Sits nearby |
+| 10 minutes | Follows briefly, then occasionally follows again |
+| 15 minutes | Nuzzles |
+| 30 minutes | Settles for a nap nearby |
 
 ## Live chat and pet votes
 
-The lower-right composer stays open. Text and all eight reactions share one feed. **Sending a reaction and triggering an activity are separate decisions.** A lone visitor can send 🎵 even though the pets cannot yet be voted into a dance.
+The lower-right composer stays open. Text and all eight reactions share one feed. An accepted emoji can cue a private response with a 12-second cooldown. Messages and eligible group votes still count during that cooldown. All reactions remain available to solo viewers. Water play needs an otter in the park, glasshouse or lakeside camp.
 
-| Reaction | Activity requested | Minimum viewers |
-|---|---|---:|
-| ❤️ | Gather near the center and sit, with viewer refocus | 1 |
-| 👋 | Wave | 100 |
-| 🍎 | Eat | 15 |
-| 💤 | Sleep | 1 |
-| 🎵 | Dance | 500 |
-| 🐾 | Gather and sit | 6 |
-| 💦 | Otter water activity, only with an otter in the park, glasshouse or lakeside camp | 6 |
-| 🎾 | Rush toward the moving ball | 30 |
+| Reaction | Personal | Group | Minimum viewers for group |
+|---|---|---|---:|
+| ❤️ | Look toward you | Gather and sit | 2 |
+| 👋 | Wave | Wave | 12 |
+| 🍎 | Approach food and eat | Eat | 2 |
+| 💤 | Settle down | Sleep | 2 |
+| 🎵 | Sway | Dance | 20 |
+| 🐾 | Follow briefly | Explore | 2 |
+| 💦 | Otter splash | Otter water play | 2 |
+| 🎾 | Chase the ball | Group chase | 5 |
 
 An eligible reaction starts a two-minute voting window. Each connected identity counts once per activity. The required vote count is set when that vote opens.
 
@@ -163,6 +178,7 @@ A periodic visibility check considers the camera, board position and intervening
 | [src/worker/app.js](src/worker/app.js) | Hono routes, Balagan authentication, shared Home Durable Object, chat, attendance and automatic credits |
 | [public/world.js](public/world.js) | Shared clock, roster, scene schedule, activity selection and swarm |
 | [public/engine.js](public/engine.js) | Breed palettes, action weights, movement and paths |
+| [public/affection.js](public/affection.js) | Viewer-specific attendance cues, approaches and emoji responses |
 | [public/pets.js](public/pets.js) | Three.js client, fur, camera, inputs, audio, journal, sponsor and WebSocket lifecycle |
 | [public/habitat.js](public/habitat.js) | Procedural scenery, instancing, textures and contact shadows |
 | [public/index.html](public/index.html) | Served controls, menu and responsive layout. Keep the root HTML copy synchronized |

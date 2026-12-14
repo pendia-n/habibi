@@ -130,11 +130,12 @@ export class Home{
    await this.env.DB.prepare('INSERT INTO room_chat(id,name,message) VALUES(?,?,?)').bind(item.id,item.name,item.text).run()
    this.feed.push(item)
    if(this.feed.length>15)this.feed.shift()
+   if(Number.isInteger(msg.vote)&&msg.vote>=0&&msg.vote<8)c.ws.send(JSON.stringify({reaction:msg.vote}))
    if(msg.text)c.ws.send(JSON.stringify({sentText:msg.text}))
  }).catch(()=>{try{tell('Could not send. Please retry.')}catch{}})
  await this.writing
  }
- allowed(i){return this.clients.size>=[1,100,15,1,500,6,6,30][i]&&(i!==6||([3,4,5].includes(this.variant)&&this.world.pets.some(p=>p.species==='otter')))}
+ allowed(i){return this.clients.size>=[2,12,2,2,20,2,2,5][i]&&(i!==6||([3,4,5].includes(this.variant)&&this.world.pets.some(p=>p.species==='otter')))}
  tick(){
  const t=Date.now()
  for(const c of this.clients.values())if(t-c.last>16000){c.close();c.ws.close()}

@@ -40,7 +40,7 @@ button.on{background:#f2b84b;color:#1a1205;border-color:#f2b84b}
 <div id="emo"></div></div>
 <div id="petui"><div id="crowd" class="p"><span>Crowd demo</span><button data-c="0" class="on">Auto</button><button data-c="1">1</button><button data-c="3">3</button><button data-c="6">6</button><button data-c="15">15</button><button data-c="30">30</button><button data-c="50">50</button><button data-c="100">100</button><button data-c="500">500</button><button data-c="5000">5k</button><button data-c="30000">30k</button><button data-c="70000">70k</button><button data-c="110000">110k</button><button data-c="130000">130k</button><button data-c="130000" data-k="1">130k + 2 min</button></div><div id="zoom"><button id="zin">+</button><button id="zout">−</button></div></div>
 
-<script type="module" src="/pets.js"></script><nav><button id="journalBtn" aria-label="Habibi menu">☰</button><span id="status">Opening Habibi…</span><button id="chatToggle" aria-label="Music">♪ Play</button></nav>
+<script type="module" src="/pets.js"></script><nav><button id="journalBtn" aria-label="Habibi menu">☰</button><span id="status">Opening Habibi…</span><button id="chatToggle" aria-label="Music">♪ Play</button></nav><div id="companionship"><span id="milestone"></span><span id="hello" role="status" hidden></span></div>
 <dialog><button style="float:right" onclick="this.parentNode.close()">Close</button><h2>Habibi</h2>
 <button id="find">Find pets</button> <a id="signin" href="/auth/start">Sign in</a> <a href="https://balagan.live">Balagan ↗</a>
 <p><button id="sound">Music</button> <input aria-label="Volume" type="range" min="0" max="1" step=".01" id="volume"></p>
@@ -96,4 +96,10 @@ dialog a{color:#174b36;margin:4px}dialog button{margin:3px 0}
 #zoom{bottom:105px;left:12px;right:auto}
 .quiet #chatwrap{display:block}
 @media(max-height:480px){#chat{max-height:24dvh}}
+
+#companionship{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 49px);left:9px;max-width:calc(100vw - 20px);pointer-events:none;color:white;text-shadow:0 1px 3px #000;font-size:12px}
+#companionship span:not(:empty){display:block;width:fit-content;padding:4px 10px;background:#102820a8;border-radius:16px;margin-bottom:3px}
+#hello{color:#ffe8b1}
+#sponsor{top:auto;bottom:110px;left:8px}
+@media(min-width:801px) and (pointer:fine){#sponsor{bottom:165px}}
 </style></body></html>

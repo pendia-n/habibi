@@ -23,7 +23,23 @@ export function roster(t){
  if(k<2&&pool[order[0]]===roster(t-(k+1)*14400000)[2].species)[order[0],order[1]]=[order[1],order[0]]
  return [...pair,animal(pool[order[k]],slot*19)]
 }
-export const tiers=[3,6,15,30,50,100,500,1000,20000,50000,100000,120000]
+export const tiers=[2,3,5,8,12,20,100,500]
+const unlocks=['feeding','hops','playful runs','furniture jumps','waves','dancing','group dancing','swarm']
+export function nextUnlock(count){
+ const n=tiers.findIndex(x=>x>count)
+ return n<0?'Swarm after 2 minutes together':(tiers[n]-count)+' more for '+unlocks[n]
+}
+export function natural(p,at,site,count,others){
+ const level=count>=20?5:count>=12?4:count>=3?3:count>=2?2:1
+ const pick=Math.random()
+ if(pick<.09)return [{action:'sleep',sec:9}]
+ if(pick<.17)return [{action:'sit',sec:5}]
+ if(pick<.24)return [{action:'stretch',sec:3}]
+ const queue=ku(p,at,site,level,others)
+ if(count<8&&queue.some(a=>a.action==='leap'))return [{action:'hop',sec:3}]
+ for(const a of queue)if(count<5&&a.action==='rush'){a.action='walk';a.sp=1}
+ return queue
+}
 export const names=['Living room','Bedroom','Bathroom','Park and pond','Lakeside camp','Glasshouse','Snow cabin','Seaside cottage']
 export function update(room,t,count){
  const tick=Math.floor((t+shift)/180000),variant=[0,3,1,5,2,4,6,7][(tick%8*(1+2*pick(Math.floor(tick/8),4)))%8],site=['living','bedroom','bath','park','lake','park','living','living'][variant]
@@ -33,24 +49,23 @@ export function update(room,t,count){
   const pos=({living:[[.6,-1],[-.65,-1.28],[1.83,-1.14]],bath:[[0,.1],[-1.2,-.12],[1.22,-.12]],bedroom:[[0,.2],[-1.22,.05],[1.23,.04]],park:[[-2.8,1.3],[-4.15,1],[-1.5,1]],lake:[[0,-3],[-1.35,-3.15],[1.35,-3.18]]})[site].map(([x,z])=>({x,z}))
   room.tier=tier;room.tick=tick;room.pets=pets.map((p,i)=>({...p,slot:i,action:'sit',from:pos[i],to:pos[i],queue:[],start:t,until:t+1000+i*500}))
  }
- if(count<120000)room.high=0
- else room.high ||= t
- const swarm=!!room.high&&t-room.high>=120000
+ if(count<500)room.high=null
+ else room.high ??= t
+ const swarm=room.high!=null&&t-room.high>=120000
  const actions=['sit','wave','eat','sleep','dance','sit','walk','rush']
  const event=room.event
+ const coordinated=count>=100&&event==null&&t%75000<7000
  room.pets=room.pets.map((p,j)=>{
-  if(t<p.until&&room.tier===tier&&event===room.lastEvent)return p
+  if(room.coordinated===coordinated&&t<p.until&&room.tier===tier&&event===room.lastEvent)return p
   let at=sl(p,t)
-  if(room.tier!==tier||event!==room.lastEvent)p.queue=[]
+  if(room.coordinated!==coordinated||room.tier!==tier||event!==room.lastEvent)p.queue=[]
   if(!p.queue.length){
    const others=room.pets.filter(q=>q!==p).map(q=>({...q.to,species:q.species}))
-   let level=[0,0,1,2,3,3,4,5][Math.min(7,tier)]
-   p.queue=ku(p,at,site,level,others)
-   if(tier<2)p.queue=[{action:Math.random()<(tier?.55:.15)?'sit':'sleep',sec:7}]
-   if(tier===4&&p.queue.some(a=>a.action==='leap'))p.queue=[{action:'hop',sec:4}]
-   if(tier>=8&&Math.floor(t/15000)%5===0)p.queue=[{action:'dance',sec:5}]
+   p.queue=natural(p,at,site,count,others)
+   if(coordinated)p.queue=[{action:'dance',sec:(7000-t%75000)/1000}]
    if(event!=null&&event<6)p.queue=[{action:actions[event],sec:6}]
-   if(event===7||event===5||event===0||event===6&&p.species==='otter'){
+   if(event===5)p.queue=ku(p,at,site,1,others)
+   if(event===7||event===0||event===6&&p.species==='otter'){
     const dest=event===6?site==='park'?{x:-5,z:-4}:{x:0,z:-7.35}:event===7?ballAt(site,t):{x:0,z:0}
     const to={x:dest.x+[0,-1.14,1.14][j],z:dest.z+(j===0?.55:0)}
     if(js(site,at,to,p.species)&&Math.hypot(at.x-to.x,at.z-to.z)>.24)p.queue=[{action:event===7?'rush':'walk',sp:event===7?2:1,to}]
@@ -58,8 +73,8 @@ export function update(room,t,count){
   }
   return Vu(p,p.queue.shift(),t)
  })
- room.tier=tier;room.lastEvent=event
- return {now:t,variant,site,viewers:count,tier:Math.min(6,[0,0,1,2,3,3,4,5,6][Math.min(8,tier)]),level:tier,swapAt:(Math.floor((t+shift)/14400000)+1)*14400000-shift,swarm,pets:room.pets.map(({queue,...p})=>p)}
+ room.tier=tier;room.lastEvent=event;room.coordinated=coordinated
+ return {coordinated,now:t,variant,site,viewers:count,tier:Math.min(6,[0,0,1,2,3,3,4,5,6][Math.min(8,tier)]),level:tier,swapAt:(Math.floor((t+shift)/14400000)+1)*14400000-shift,swarm,pets:room.pets.map(({queue,...p})=>p)}
 }
 
 export function ballAt(site,t){return {x:Math.sin(Math.floor(t/3700)*2.1)*.52,z:site==='lake'?-2:site==='living'?-1:.32}}
